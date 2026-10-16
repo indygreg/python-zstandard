@@ -4,6 +4,18 @@
 Version History
 ===============
 
+next (not yet released)
+=======================
+
+Bug Fixes
+---------
+
+* The CFFI backend no longer crashes or fails with ``Dictionary mismatch``
+  when multiple ``ZstdDecompressor`` instances use the same
+  ``ZstdCompressionDict``. It used to create a new decompression dictionary for
+  every decompressor and operation, freeing the previous one while other
+  decompressors could still be using it. (#361)
+
 0.26.0 (released 2026-12-04)
 ============================
 
