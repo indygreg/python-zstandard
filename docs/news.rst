@@ -4,8 +4,8 @@
 Version History
 ===============
 
-next (not yet released)
-=======================
+0.26.0 (released 2026-12-04)
+============================
 
 Backwards Compatibility Notes
 -----------------------------
