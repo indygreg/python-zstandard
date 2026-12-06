@@ -78,7 +78,10 @@ jobs:
             image: 'musllinux_1_1'
           - py: 'cp315t'
             image: 'musllinux_1_1'
-    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    # Docker on ubuntu-26.04 denies socketcall(2), which 32-bit glibc uses for
+    # every socket, so i686 manylinux containers can't resolve any host.
+    # https://github.com/actions/runner-images/issues/14790
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-26.04-arm' || matrix.arch == 'i686' && 'ubuntu-24.04' || 'ubuntu-26.04' }}
     env:
       CIBW_ARCHS: ${{ matrix.arch }}
       CIBW_BUILD: ${{ matrix.py }}-${{ matrix.abi }}_${{ matrix.arch }}
