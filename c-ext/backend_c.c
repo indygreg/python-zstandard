@@ -319,12 +319,21 @@ size_t roundpow2(size_t i) {
  * with PyBytes_FromStringAndSize()! That's because (at least) CPython
  * pre-allocates PyBytes instances of size 1 for every possible byte value.
  *
+ * Small objects are replaced by a copy instead of being resized in place.
+ * Callers shrink them to the size of a short output, often once per call,
+ * and the caller usually keeps the results: shrinking many small allocations
+ * that stay alive is very slow with some allocators (macOS on x86_64).
+ *
  * If non-0 is returned, obj may or may not be NULL.
  */
+#define SAFE_PYBYTES_RESIZE_COPY_MAX 4096
+
 int safe_pybytes_resize(PyObject **obj, Py_ssize_t size) {
     PyObject *tmp;
+    Py_ssize_t oldSize = PyBytes_GET_SIZE(*obj);
 
-    if (PyUnstable_Object_IsUniquelyReferenced(*obj)) {
+    if (oldSize > SAFE_PYBYTES_RESIZE_COPY_MAX &&
+        PyUnstable_Object_IsUniquelyReferenced(*obj)) {
         return _PyBytes_Resize(obj, size);
     }
 
@@ -334,7 +343,7 @@ int safe_pybytes_resize(PyObject **obj, Py_ssize_t size) {
     }
 
     memcpy(PyBytes_AS_STRING(tmp), PyBytes_AS_STRING(*obj),
-           PyBytes_GET_SIZE(*obj));
+           oldSize < size ? oldSize : size);
 
     Py_DECREF(*obj);
     *obj = tmp;
