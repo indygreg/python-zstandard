@@ -94,5 +94,7 @@ jobs:
           version: "0.13.10"
 
       - name: Test
+        # With one worker per CPU (4), the PyPy workers can fill the 16 GB of
+        # an Ubuntu runner in the fuzzing tests, and the runner stops responding.
         run: |
-          uv -v run --python ${{ matrix.py }} --locked pytest --numprocesses=auto --hypothesis-profile=${HYPOTHESIS_PROFILE} -v tests/
+          uv -v run --python ${{ matrix.py }} --locked pytest --numprocesses=2 --hypothesis-profile=${HYPOTHESIS_PROFILE} -v tests/
