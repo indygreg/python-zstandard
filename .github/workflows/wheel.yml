@@ -27,6 +27,7 @@ jobs:
           - 'aarch64'
           - 'i686'
           - 'ppc64le'
+          - 'riscv64'
           - 's390x'
           - 'x86_64'
         abi:
@@ -35,6 +36,7 @@ jobs:
         image:
           - 'manylinux2014'
           - 'manylinux_2_28'
+          - 'manylinux_2_39'
           - 'musllinux_1_1'
           - 'musllinux_1_2'
         exclude:
@@ -47,13 +49,32 @@ jobs:
             image: 'manylinux2014'
           - abi: 'musllinux'
             image: 'manylinux_2_28'
+          - abi: 'musllinux'
+            image: 'manylinux_2_39'
           # Remove some older ABIs that don't need to exist.
           - arch: 'i686'
             image: 'musllinux_1_1'
           - arch: 'ppc64le'
             image: 'musllinux_1_1'
+          - arch: 'riscv64'
+            image: 'manylinux2014'
+          - arch: 'riscv64'
+            image: 'manylinux_2_28'
+          - arch: 'riscv64'
+            image: 'musllinux_1_1'
           - arch: 's390x'
             image: 'musllinux_1_1'
+          # manylinux_2_39 is only used for riscv64.
+          - arch: 'aarch64'
+            image: 'manylinux_2_39'
+          - arch: 'i686'
+            image: 'manylinux_2_39'
+          - arch: 'ppc64le'
+            image: 'manylinux_2_39'
+          - arch: 's390x'
+            image: 'manylinux_2_39'
+          - arch: 'x86_64'
+            image: 'manylinux_2_39'
           # Switch to manylinux_2_28 on 3.14+.
           - py: 'cp311'
             image: 'manylinux_2_28'
@@ -83,16 +104,18 @@ jobs:
       CIBW_ARCHS: ${{ matrix.arch }}
       CIBW_BUILD: ${{ matrix.py }}-${{ matrix.abi }}_${{ matrix.arch }}
       # uv not present on musllinux cross-compiled images.
-      CIBW_BUILD_FRONTEND: ${{ (matrix.abi == 'musllinux' && (matrix.arch == 'ppc64le' || matrix.arch == 's390x')) && 'build' || 'build[uv]' }}
+      CIBW_BUILD_FRONTEND: ${{ (matrix.abi == 'musllinux' && (matrix.arch == 'ppc64le' || matrix.arch == 'riscv64' || matrix.arch == 's390x')) && 'build' || 'build[uv]' }}
       CIBW_BUILD_VERBOSITY: '1'
       CIBW_MANYLINUX_AARCH64_IMAGE: quay.io/pypa/${{ matrix.image }}_aarch64:latest
       CIBW_MANYLINUX_I686_IMAGE: quay.io/pypa/${{ matrix.image }}_i686:latest
       CIBW_MANYLINUX_PPC64LE_IMAGE: quay.io/pypa/${{ matrix.image }}_ppc64le:latest
+      CIBW_MANYLINUX_RISCV64_IMAGE: quay.io/pypa/${{ matrix.image }}_riscv64:latest
       CIBW_MANYLINUX_S390X_IMAGE: quay.io/pypa/${{ matrix.image }}_s390x:latest
       CIBW_MANYLINUX_X86_64_IMAGE: quay.io/pypa/${{ matrix.image }}_x86_64:latest
       CIBW_MUSLLINUX_AARCH64_IMAGE: quay.io/pypa/${{ matrix.image }}_aarch64:latest
       CIBW_MUSLLINUX_I686_IMAGE: quay.io/pypa/${{ matrix.image }}_i686:latest
       CIBW_MUSLLINUX_PPC64LE_IMAGE: quay.io/pypa/${{ matrix.image }}_ppc64le:latest
+      CIBW_MUSLLINUX_RISCV64_IMAGE: quay.io/pypa/${{ matrix.image }}_riscv64:latest
       CIBW_MUSLLINUX_S390X_IMAGE: quay.io/pypa/${{ matrix.image }}_s390x:latest
       CIBW_MUSLLINUX_X86_64_IMAGE: quay.io/pypa/${{ matrix.image }}_x86_64:latest
     steps:
@@ -106,7 +129,7 @@ jobs:
           version: "0.13.10"
 
       - name: Set up QEMU
-        if: ${{ matrix.arch == 'ppc64le' || matrix.arch == 's390x' }}
+        if: ${{ matrix.arch == 'ppc64le' || matrix.arch == 'riscv64' || matrix.arch == 's390x' }}
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
       - name: Build wheels
