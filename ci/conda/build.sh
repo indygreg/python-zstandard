@@ -2,4 +2,4 @@
 
 set -e
 
-$PYTHON setup.py install
+$PYTHON -m pip install . --no-deps --no-build-isolation -vv
