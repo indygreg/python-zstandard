@@ -29,6 +29,20 @@ class TestBufferWithSegments(unittest.TestCase):
         ):
             zstd.BufferWithSegments(b"foo", ss.pack(0, 4))
 
+    def test_offset_length_overflow(self):
+        # offset + length must not wrap around 2**64 and bypass the
+        # bounds check.
+        for offset, length in [
+            (2**64 - 64, 64),
+            (2**64 - 1, 1),
+            (2**64 - 1, 2),
+            (1, 2**64 - 1),
+        ]:
+            with self.assertRaisesRegex(
+                ValueError, "offset within segments array references memory"
+            ):
+                zstd.BufferWithSegments(b"foo", ss.pack(offset, length))
+
     def test_invalid_getitem(self):
         b = zstd.BufferWithSegments(b"foo", ss.pack(0, 3))
 

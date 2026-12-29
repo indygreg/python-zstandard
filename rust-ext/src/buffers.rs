@@ -235,7 +235,10 @@ impl ZstdBufferWithSegments {
         // Validate segments data, as blindly trusting it could lead to
         // arbitrary memory access.
         for segment in &segments {
-            if segment.offset + segment.length > data_buffer.len_bytes() as _ {
+            if segment.offset > data_buffer.len_bytes() as u64
+                || segment.length
+                    > data_buffer.len_bytes() as u64 - segment.offset
+            {
                 return Err(PyValueError::new_err(
                     "offset within segments array references memory outside buffer",
                 ));

@@ -65,8 +65,9 @@ static int BufferWithSegments_init(ZstdBufferWithSegments *self, PyObject *args,
     for (i = 0; i < segmentCount; i++) {
         BufferSegment *segment = &((BufferSegment *)(segments.buf))[i];
 
-        if (segment->offset + segment->length >
-            (unsigned long long)self->parent.len) {
+        if (segment->offset > (unsigned long long)self->parent.len ||
+            segment->length >
+                (unsigned long long)self->parent.len - segment->offset) {
             PyErr_SetString(PyExc_ValueError,
                             "offset within segments array references memory "
                             "outside buffer");
@@ -124,7 +125,8 @@ BufferWithSegments_FromMemory(void *data, unsigned long long dataSize,
     for (i = 0; i < segmentsSize; i++) {
         BufferSegment *segment = &segments[i];
 
-        if (segment->offset + segment->length > dataSize) {
+        if (segment->offset > dataSize ||
+            segment->length > dataSize - segment->offset) {
             PyErr_SetString(PyExc_ValueError,
                             "offset in segments overflows buffer size");
             return NULL;
