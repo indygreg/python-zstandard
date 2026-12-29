@@ -1518,8 +1518,9 @@ Decompressor_multi_decompress_to_buffer(ZstdDecompressor *self, PyObject *args,
             unsigned long long sourceSize;
             unsigned long long decompressedSize = 0;
 
-            if (buffer->segments[i].offset + buffer->segments[i].length >
-                buffer->dataSize) {
+            if (buffer->segments[i].offset > buffer->dataSize ||
+                buffer->segments[i].length >
+                    buffer->dataSize - buffer->segments[i].offset) {
                 PyErr_Format(PyExc_ValueError,
                              "item %zd has offset outside memory area", i);
                 goto finally;
@@ -1584,9 +1585,11 @@ Decompressor_multi_decompress_to_buffer(ZstdDecompressor *self, PyObject *args,
                 unsigned long long decompressedSize =
                     frameSizesP ? frameSizesP[offset] : 0;
 
-                if (buffer->segments[segmentIndex].offset +
-                        buffer->segments[segmentIndex].length >
-                    buffer->dataSize) {
+                if (buffer->segments[segmentIndex].offset >
+                        buffer->dataSize ||
+                    buffer->segments[segmentIndex].length >
+                        buffer->dataSize -
+                            buffer->segments[segmentIndex].offset) {
                     PyErr_Format(PyExc_ValueError,
                                  "item %zd has offset outside memory area",
                                  offset);
