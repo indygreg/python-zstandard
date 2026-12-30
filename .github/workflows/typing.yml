@@ -36,3 +36,7 @@ jobs:
       - name: Run mypy
         run: |
           uv run --python ${{ matrix.py }} --locked mypy tests/*.py zstandard/*.py
+
+      - name: Run mypy on the type stubs
+        run: |
+          uv run --python ${{ matrix.py }} --locked mypy --warn-unused-ignores tests/typing
