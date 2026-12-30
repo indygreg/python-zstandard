@@ -4,6 +4,28 @@
 Version History
 ===============
 
+0.27.0 (not yet released)
+=========================
+
+Changes
+-------
+
+* The type stubs no longer use ``typing.ByteString``, which the typeshed
+  bundled with mypy 1.17 does not define for Python 3.14 and newer, turning
+  every argument annotated with it into ``Any``. Arguments that accept any
+  object supporting the buffer protocol are now annotated with ``Buffer``.
+  ``train_dictionary()`` samples and
+  ``ZstdDecompressor.decompress_content_dict_chain()`` frames are annotated
+  as ``list[bytes]``, the only item type both backends accept.
+* The type stub of ``zstandard.open()`` now returns
+  ``ZstdDecompressionReader``, ``ZstdCompressionWriter`` or
+  ``io.TextIOWrapper`` depending on ``mode``, instead of an unannotated
+  value, and accepts any file object with a ``read()`` or ``write()``
+  method, like ``stream_reader()`` and ``stream_writer()``.
+* The type stubs of the stream reader and writer types now annotate what
+  all their methods return, and no longer declare ``next()``, which only the
+  CFFI backend has. CI now type checks the stubs.
+
 0.26.0 (released 2026-12-04)
 ============================
 
