@@ -4,6 +4,20 @@
 Version History
 ===============
 
+0.27.0 (not yet released)
+=========================
+
+Changes
+-------
+
+* The type stubs no longer use ``typing.ByteString``, which the typeshed
+  bundled with mypy 1.17 does not define for Python 3.14 and newer, turning
+  every argument annotated with it into ``Any``. Arguments that accept any
+  object supporting the buffer protocol are now annotated with ``Buffer``.
+  ``train_dictionary()`` samples and
+  ``ZstdDecompressor.decompress_content_dict_chain()`` frames are annotated
+  as ``list[bytes]``, the only item type both backends accept.
+
 0.26.0 (released 2026-12-04)
 ============================
 
